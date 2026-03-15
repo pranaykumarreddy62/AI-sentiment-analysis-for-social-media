@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Sentiment Analysis for Social Media</title>
+<link rel="stylesheet" href="css/style.css"/>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Sora:wght@300;400;600;700;800&display=swap" rel="stylesheet"/>
+</head>
+<body>
+
+<!-- HEADER -->
+<header>
+  <div class="logo">
+    <div class="logo-icon">🔍</div>
+    <div class="logo-text">Sentiment<span>AI</span> — Social Media</div>
+  </div>
+  <nav>
+    <a href="index.html" class="active">Dashboard</a>
+    <a href="pages/analytics.html">Analytics</a>
+    <a href="pages/alerts.html">Alerts <span class="nav-badge" id="alertCount">0</span></a>
+    <a href="pages/blocked.html">Blocked Users</a>
+    <a href="pages/messages.html">Messages</a>
+  </nav>
+</header>
+
+<div id="toast-container"></div>
+
+<!-- WARNING MESSAGE MODAL -->
+<div class="modal-overlay" id="msgModal">
+  <div class="modal">
+    <div class="modal-title">⚠️ Send Warning to User</div>
+    <div class="modal-sub">Sending automated message to <strong id="msgTarget"></strong></div>
+    <div class="input-group">
+      <label>Message</label>
+      <textarea id="msgContent" style="min-height:90px">Your comment has been flagged as harmful/toxic by our AI moderation system. This behavior violates our community guidelines. Continued violations will result in permanent account suspension.</textarea>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-cancel" onclick="closeModal()">Cancel</button>
+      <button class="btn-send" onclick="sendMessage()">Send Message</button>
+    </div>
+  </div>
+</div>
+
+<main>
+  <!-- STATS ROW -->
+  <div class="stats-row">
+    <div class="stat-card safe">
+      <div class="stat-label">Positive Comments</div>
+      <div class="stat-value" id="cntPos">—</div>
+      <div class="stat-sub">Safe & friendly</div>
+    </div>
+    <div class="stat-card danger">
+      <div class="stat-label">Toxic / Harmful</div>
+      <div class="stat-value" id="cntTox">—</div>
+      <div class="stat-sub">Flagged by AI</div>
+    </div>
+    <div class="stat-card warn">
+      <div class="stat-label">Suicide Risk Detected</div>
+      <div class="stat-value" id="cntRisk">—</div>
+      <div class="stat-sub">🚨 Immediate attention</div>
+    </div>
+    <div class="stat-card info">
+      <div class="stat-label">Users Blocked</div>
+      <div class="stat-value" id="cntBlocked">—</div>
+      <div class="stat-sub">Auto + manual blocks</div>
+    </div>
+  </div>
+
+  <div class="main-grid">
+    <!-- LEFT -->
+    <div class="left-col">
+      <!-- ANALYZE -->
+      <div class="panel">
+        <div class="panel-title"><span class="dot dot-accent"></span> Analyze Comment</div>
+        <div class="analyze-area">
+          <div class="form-row">
+            <div class="input-group">
+              <label>User ID</label>
+              <input type="text" id="userId" placeholder="e.g. @aadi_123"/>
+            </div>
+            <div class="input-group">
+              <label>Platform</label>
+              <select id="platform">
+                <option>Twitter / X</option>
+                <option>Instagram</option>
+                <option>Facebook</option>
+                <option>YouTube</option>
+                <option>Reddit</option>
+              </select>
+            </div>
+          </div>
+          <div class="input-group">
+            <label>Comment Text</label>
+            <textarea id="commentText" placeholder="Enter comment to analyze…"></textarea>
+          </div>
+          <button class="btn-analyze" onclick="analyzeComment()">🔍 Analyze Sentiment</button>
+
+          <!-- RESULT -->
+          <div class="result-box" id="resultBox">
+            <div class="result-header">
+              <div class="result-sentiment" id="resultLabel">—</div>
+              <div class="result-score"    id="resultScore">Score: —</div>
+            </div>
+            <div class="score-bar"><div class="score-fill" id="scoreFill" style="width:0%"></div></div>
+            <div id="resultDesc" class="result-desc"></div>
+            <div class="tags-row" id="resultTags"></div>
+            <div id="resultAction" class="result-action"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- LIVE FEED -->
+      <div class="panel">
+        <div class="panel-title"><span class="live-dot"></span> Live Comment Feed</div>
+        <div class="feed" id="liveFeed"><div class="loading">Loading feed…</div></div>
+      </div>
+    </div>
+
+    <!-- RIGHT SIDEBAR -->
+    <div class="right-col">
+      <div class="panel">
+        <div class="panel-title"><span class="dot dot-danger"></span> Active Alerts</div>
+        <div class="alert-list" id="alertList"><div class="loading">Loading alerts…</div></div>
+      </div>
+      <div class="panel">
+        <div class="panel-title"><span class="dot dot-purple"></span> Blocked Users</div>
+        <div class="blocked-list" id="blockedList"><div class="loading">Loading…</div></div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<!-- FOOTER -->
+<footer>
+  <div class="crisis-box">
+    <div class="crisis-title">🚨 Crisis Resource — Suicide Prevention</div>
+    <div class="crisis-text">Our AI has detected comments with <strong>suicide ideation patterns</strong>. If you or someone you know is at risk, please reach out immediately.</div>
+    <div class="crisis-hotlines">
+      <div class="hotline">India iCall: <strong>9152987821</strong></div>
+      <div class="hotline">Vandrevala Foundation: <strong>1860-2662-345</strong></div>
+      <div class="hotline">Snehi: <strong>044-24640050</strong></div>
+      <div class="hotline">iCall (TISS): <strong>9152987821</strong></div>
+    </div>
+  </div>
+
+  <div class="footer-top">
+    <div class="footer-brand">
+      <div class="footer-logo">
+        <div class="footer-logo-icon">🔍</div>
+        <div class="footer-logo-text">Sentiment<span>AI</span></div>
+      </div>
+      <div class="footer-desc">AI-powered social media sentiment analysis. Detecting harmful content, protecting mental health, and building safer online communities.</div>
+
+      <div class="patterns-box">
+        <div class="patterns-title">🧠 Key Patterns — Why People Risk Harm</div>
+        <div class="pattern-item">
+          <div class="pattern-icon">💬</div>
+          <div class="pattern-text">
+            <div class="pattern-heading">Cyberbullying & Targeted Harassment</div>
+            <div class="pattern-desc">Repeated personal attacks and public humiliation cause severe psychological trauma and hopelessness in victims.</div>
+          </div>
+        </div>
+        <div class="pattern-item">
+          <div class="pattern-icon">🗣️</div>
+          <div class="pattern-text">
+            <div class="pattern-heading">Hateful Language & Slurs</div>
+            <div class="pattern-desc">Caste, gender, or identity-based slurs trigger acute emotional distress and feelings of worthlessness.</div>
+          </div>
+        </div>
+        <div class="pattern-item">
+          <div class="pattern-icon">🌊</div>
+          <div class="pattern-text">
+            <div class="pattern-heading">Doxxing & Mass Shaming</div>
+            <div class="pattern-desc">Exposing personal info combined with coordinated hate campaigns can lead to social isolation and crisis states.</div>
+          </div>
+        </div>
+        <div class="pattern-item">
+          <div class="pattern-icon">🔄</div>
+          <div class="pattern-text">
+            <div class="pattern-heading">Cumulative Negative Exposure</div>
+            <div class="pattern-desc">Continuous exposure to negative comments compounds into clinical depression and suicidal ideation over time.</div>
+          </div>
+        </div>
+        <div class="pattern-item">
+          <div class="pattern-icon">🚫</div>
+          <div class="pattern-text">
+            <div class="pattern-heading">Exclusion & Social Rejection</div>
+            <div class="pattern-desc">Comments that exclude or mock people erode self-worth and social connection, increasing vulnerability.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <div class="footer-col-title">Features</div>
+      <ul class="footer-links">
+        <li><a href="#">Real-time Analysis</a></li>
+        <li><a href="#">Suicide Risk Detection</a></li>
+        <li><a href="#">Auto User Blocking</a></li>
+        <li><a href="#">Warning Messages</a></li>
+        <li><a href="#">Sentiment Reports</a></li>
+        <li><a href="#">Trend Graphs</a></li>
+      </ul>
+    </div>
+
+    <div>
+      <div class="footer-col-title">Safety Policies</div>
+      <ul class="footer-links">
+        <li><a href="#">Community Guidelines</a></li>
+        <li><a href="#">Block & Report</a></li>
+        <li><a href="#">Mental Health Policy</a></li>
+        <li><a href="#">Data Privacy</a></li>
+        <li><a href="#">Moderation FAQ</a></li>
+      </ul>
+    </div>
+
+    <div>
+      <div class="footer-col-title">Resources</div>
+      <ul class="footer-links">
+        <li><a href="#">API Docs</a></li>
+        <li><a href="#">Suicide Prevention</a></li>
+        <li><a href="#">Crisis Helplines</a></li>
+        <li><a href="#">Contact Support</a></li>
+        <li><a href="#">About Project</a></li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="footer-bottom">
+    <div class="footer-copy">© 2025 SentimentAI — Sentiment Analysis for Social Media. Built to protect communities.</div>
+    <div class="footer-badges">
+      <span class="f-badge">🔒 Secure</span>
+      <span class="f-badge">🤖 AI Powered</span>
+      <span class="f-badge">💙 Mental Health First</span>
+    </div>
+  </div>
+</footer>
+
+<script src="js/api.js"></script>
+<script src="js/sentiment.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

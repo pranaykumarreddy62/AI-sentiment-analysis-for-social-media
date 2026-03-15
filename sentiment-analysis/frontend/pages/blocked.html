@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Blocked Users — SentimentAI</title>
+<link rel="stylesheet" href="../css/style.css"/>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Sora:wght@300;400;600;700;800&display=swap" rel="stylesheet"/>
+</head>
+<body>
+<header>
+  <div class="logo"><div class="logo-icon">🔍</div><div class="logo-text">Sentiment<span>AI</span></div></div>
+  <nav>
+    <a href="../index.html">Dashboard</a>
+    <a href="analytics.html">Analytics</a>
+    <a href="alerts.html">Alerts</a>
+    <a href="blocked.html" class="active">Blocked Users</a>
+    <a href="messages.html">Messages</a>
+  </nav>
+</header>
+<div id="toast-container"></div>
+<main>
+  <div class="panel">
+    <div class="panel-title"><span class="dot dot-purple"></span> Blocked Users</div>
+
+    <!-- Manual block form -->
+    <div style="display:flex;gap:1rem;margin-bottom:1.5rem;flex-wrap:wrap;">
+      <div class="input-group" style="flex:1;min-width:180px;">
+        <label>User ID to Block</label>
+        <input type="text" id="blockUserId" placeholder="@username"/>
+      </div>
+      <div class="input-group" style="flex:2;min-width:220px;">
+        <label>Reason</label>
+        <input type="text" id="blockReason" placeholder="Reason for blocking…"/>
+      </div>
+      <div class="input-group" style="justify-content:flex-end;">
+        <label>&nbsp;</label>
+        <button class="btn-analyze" style="padding:.75rem 1.5rem;" onclick="manualBlock()">🚫 Block User</button>
+      </div>
+    </div>
+
+    <div id="blockedTable" class="loading">Loading…</div>
+  </div>
+</main>
+<script src="../js/api.js"></script>
+<script src="../js/sentiment.js"></script>
+<script src="../js/ui.js"></script>
+<script>
+let blocked = [];
+
+async function loadBlocked() {
+  const data = await Api.getBlocked();
+  blocked = data.success && data.data?.length ? data.data : [
+    { social_user:'@aadi_123', reason:'Auto-blocked: repeated toxic comments', blocked_by:'system', created_at: new Date().toISOString() },
+    { social_user:'@spam_bot', reason:'Auto-blocked: repeated harassment',      blocked_by:'system', created_at: new Date().toISOString() },
+  ];
+  renderBlocked();
+}
+
+function renderBlocked() {
+  const el = document.getElementById('blockedTable');
+  if (!blocked.length) { el.innerHTML = '<div class="loading">No blocked users.</div>'; return; }
+  el.innerHTML = `<table style="width:100%;border-collapse:collapse;font-size:.82rem;">
+    <thead><tr style="border-bottom:1px solid var(--border);color:var(--text2);">
+      <th style="text-align:left;padding:.6rem .8rem;">User ID</th>
+      <th style="text-align:left;padding:.6rem .8rem;">Reason</th>
+      <th style="text-align:left;padding:.6rem .8rem;">Blocked By</th>
+      <th style="padding:.6rem .8rem;">Date</th>
+      <th style="padding:.6rem .8rem;">Action</th>
+    </tr></thead>
+    <tbody>${blocked.map(u=>`<tr style="border-bottom:1px solid var(--border)22;">
+      <td style="padding:.6rem .8rem;font-family:var(--mono);font-weight:700;color:var(--purple)">${u.social_user}</td>
+      <td style="padding:.6rem .8rem;color:var(--text2);font-size:.78rem">${u.reason||'—'}</td>
+      <td style="padding:.6rem .8rem;color:var(--text2);font-size:.78rem">${u.blocked_by||'moderator'}</td>
+      <td style="text-align:center;padding:.6rem .8rem;color:var(--text2);font-size:.72rem">${u.created_at ? new Date(u.created_at).toLocaleDateString() : '—'}</td>
+      <td style="text-align:center;padding:.6rem .8rem;">
+        <button class="btn-unblock" onclick="unblock('${u.social_user}')">Unblock</button>
+      </td>
+    </tr>`).join('')}</tbody>
+  </table>`;
+}
+
+async function manualBlock() {
+  const userId = document.getElementById('blockUserId').value.trim();
+  const reason = document.getElementById('blockReason').value.trim() || 'Manual block by moderator';
+  if (!userId) { UI.toast('warn','⚠️','Missing Info','Please enter a User ID.'); return; }
+  await Api.blockUser(userId, reason);
+  blocked.unshift({ social_user: userId, reason, blocked_by:'moderator', created_at: new Date().toISOString() });
+  renderBlocked();
+  UI.toast('info','🔒','User Blocked',`${userId} has been blocked.`);
+  document.getElementById('blockUserId').value = '';
+  document.getElementById('blockReason').value = '';
+}
+
+async function unblock(userId) {
+  await Api.unblockUser(userId);
+  blocked = blocked.filter(u => u.social_user !== userId);
+  renderBlocked();
+  UI.toast('success','✅','Unblocked',`${userId} has been unblocked.`);
+}
+
+loadBlocked();
+</script>
+</body>
+</html>

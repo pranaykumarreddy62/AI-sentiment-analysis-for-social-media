@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Messages — SentimentAI</title>
+<link rel="stylesheet" href="../css/style.css"/>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Sora:wght@300;400;600;700;800&display=swap" rel="stylesheet"/>
+</head>
+<body>
+<header>
+  <div class="logo"><div class="logo-icon">🔍</div><div class="logo-text">Sentiment<span>AI</span></div></div>
+  <nav>
+    <a href="../index.html">Dashboard</a>
+    <a href="analytics.html">Analytics</a>
+    <a href="alerts.html">Alerts</a>
+    <a href="blocked.html">Blocked Users</a>
+    <a href="messages.html" class="active">Messages</a>
+  </nav>
+</header>
+<div id="toast-container"></div>
+<main>
+  <div class="panel" style="margin-bottom:1.5rem;">
+    <div class="panel-title"><span class="dot dot-accent"></span> Send Warning Message</div>
+    <div style="display:flex;flex-direction:column;gap:1rem;">
+      <div class="form-row">
+        <div class="input-group">
+          <label>To User ID</label>
+          <input type="text" id="toUser" placeholder="@username"/>
+        </div>
+        <div class="input-group">
+          <label>From</label>
+          <input type="text" id="fromUser" value="moderator" placeholder="moderator"/>
+        </div>
+      </div>
+      <div class="input-group">
+        <label>Message</label>
+        <textarea id="msgContent" style="min-height:100px">Your comment has been flagged as harmful/toxic by our AI moderation system. This behavior violates our community guidelines. Continued violations will result in permanent account suspension.</textarea>
+      </div>
+      <button class="btn-analyze" onclick="sendMsg()">📩 Send Warning Message</button>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-title"><span class="dot dot-warn"></span> Sent Messages Log</div>
+    <div id="msgLog" class="loading">Loading…</div>
+  </div>
+</main>
+<script src="../js/api.js"></script>
+<script src="../js/ui.js"></script>
+<script>
+let messages = [];
+
+async function loadMessages() {
+  const data = await Api.getMessages ? await Api.getMessages() : { success: false };
+  messages = data.success && data.data?.length ? data.data : [
+    { to_user:'@aadi_123',  from_user:'system',    content:'Your comment has been flagged as harmful/toxic…', delivered:1, created_at: new Date().toISOString() },
+    { to_user:'@meena_s',   from_user:'system',    content:'We noticed your message may indicate distress. Please reach out: iCall 9152987821', delivered:1, created_at: new Date().toISOString() },
+    { to_user:'@ravi_m',    from_user:'moderator', content:'Your comment violated community guidelines. Further violations = ban.', delivered:0, created_at: new Date().toISOString() },
+  ];
+  renderMessages();
+}
+
+function renderMessages() {
+  const el = document.getElementById('msgLog');
+  if (!messages.length) { el.innerHTML = '<div class="loading">No messages sent yet.</div>'; return; }
+  el.innerHTML = `<div style="display:flex;flex-direction:column;gap:.8rem;">
+    ${messages.map(m=>`
+    <div style="background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:.9rem 1rem;border-left:3px solid var(--accent);">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
+        <div style="font-family:var(--mono);font-size:.78rem;font-weight:700;color:var(--accent)">→ ${m.to_user}</div>
+        <div style="font-size:.68rem;color:var(--text2)">from: ${m.from_user} · ${m.created_at ? new Date(m.created_at).toLocaleString() : '—'}</div>
+      </div>
+      <div style="font-size:.78rem;color:var(--text2);line-height:1.5">${m.content}</div>
+      <div style="margin-top:6px;font-size:.68rem;">
+        <span style="color:${m.delivered ? 'var(--safe)' : 'var(--warn)'}">
+          ${m.delivered ? '✅ Delivered' : '⏳ Pending'}
+        </span>
+      </div>
+    </div>`).join('')}
+  </div>`;
+}
+
+async function sendMsg() {
+  const to = document.getElementById('toUser').value.trim();
+  const from = document.getElementById('fromUser').value.trim() || 'moderator';
+  const content = document.getElementById('msgContent').value.trim();
+  if (!to || !content) { UI.toast('warn','⚠️','Missing Fields','Please fill in To User and Message.'); return; }
+  await Api.sendMessage(to, content);
+  messages.unshift({ to_user:to, from_user:from, content, delivered:0, created_at: new Date().toISOString() });
+  renderMessages();
+  UI.toast('success','📩','Message Sent',`Warning delivered to ${to}`);
+  document.getElementById('toUser').value = '';
+}
+
+// Extend API with getMessages if not present
+if (!Api.getMessages) {
+  Api.getMessages = async () => {
+    try {
+      const res = await fetch('/api/messages');
+      return await res.json();
+    } catch(e) { return { success: false, data: [] }; }
+  };
+}
+
+loadMessages();
+</script>
+</body>
+</html>

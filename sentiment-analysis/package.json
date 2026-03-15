@@ -1,0 +1,24 @@
+{
+  "name": "sentiment-analysis-social-media",
+  "version": "1.0.0",
+  "description": "AI-powered Sentiment Analysis for Social Media — detects toxic comments, suicide risk, auto-blocks users, sends warnings.",
+  "main": "backend/server.js",
+  "scripts": {
+    "start": "node backend/server.js",
+    "dev": "nodemon backend/server.js",
+    "test": "echo \"No tests configured yet\" && exit 0"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "express": "^4.18.2",
+    "helmet": "^7.1.0",
+    "morgan": "^1.10.0",
+    "sqlite3": "^5.1.6"
+  },
+  "devDependencies": {
+    "nodemon": "^3.0.2"
+  },
+  "keywords": ["sentiment-analysis", "social-media", "nlp", "moderation", "suicide-prevention"],
+  "author": "SentimentAI Project",
+  "license": "MIT"
+}

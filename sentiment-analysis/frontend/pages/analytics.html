@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Analytics — SentimentAI</title>
+<link rel="stylesheet" href="../css/style.css"/>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Sora:wght@300;400;600;700;800&display=swap" rel="stylesheet"/>
+</head>
+<body>
+<header>
+  <div class="logo"><div class="logo-icon">🔍</div><div class="logo-text">Sentiment<span>AI</span></div></div>
+  <nav>
+    <a href="../index.html">Dashboard</a>
+    <a href="analytics.html" class="active">Analytics</a>
+    <a href="alerts.html">Alerts</a>
+    <a href="blocked.html">Blocked Users</a>
+    <a href="messages.html">Messages</a>
+  </nav>
+</header>
+<main>
+  <div class="stats-row" style="margin-bottom:2rem;">
+    <div class="stat-card safe"><div class="stat-label">Total Comments</div><div class="stat-value" id="total">—</div></div>
+    <div class="stat-card danger"><div class="stat-label">Toxic Rate</div><div class="stat-value" id="toxicRate">—</div></div>
+    <div class="stat-card warn"><div class="stat-label">Avg Confidence</div><div class="stat-value" id="avgScore">—</div></div>
+    <div class="stat-card info"><div class="stat-label">Platforms Monitored</div><div class="stat-value">5</div></div>
+  </div>
+
+  <div class="panel" style="margin-bottom:1.5rem;">
+    <div class="panel-title"><span class="dot dot-accent"></span> Platform Breakdown</div>
+    <div id="platformTable" class="loading">Loading…</div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-title"><span class="dot dot-danger"></span> Top Toxic Users</div>
+    <div id="toxicUsers" class="loading">Loading…</div>
+  </div>
+</main>
+<script src="../js/api.js"></script>
+<script src="../js/sentiment.js"></script>
+<script>
+async function loadAnalytics() {
+  const ov = await Api.getAnalytics();
+  if (ov.success) {
+    const o = ov.overview;
+    document.getElementById('total').textContent = (o.total_comments || 0).toLocaleString();
+    document.getElementById('toxicRate').textContent = o.total_comments ? Math.round((o.toxic / o.total_comments)*100) + '%' : '0%';
+    document.getElementById('avgScore').textContent = (o.avg_score || 0).toFixed(1) + '%';
+  }
+
+  // Mock platform data
+  const platforms = [
+    { platform:'Twitter / X', total:312, positive:180, negative:132, toxic:45 },
+    { platform:'Instagram',   total:287, positive:210, negative:77,  toxic:22 },
+    { platform:'YouTube',     total:244, positive:155, negative:89,  toxic:38 },
+    { platform:'Facebook',    total:198, positive:130, negative:68,  toxic:19 },
+    { platform:'Reddit',      total:156, positive:98,  negative:58,  toxic:14 },
+  ];
+  const tbl = document.getElementById('platformTable');
+  tbl.innerHTML = `<table style="width:100%;border-collapse:collapse;font-size:.82rem;">
+    <thead><tr style="border-bottom:1px solid var(--border);color:var(--text2);">
+      <th style="text-align:left;padding:.6rem .8rem;">Platform</th>
+      <th style="padding:.6rem .8rem;">Total</th>
+      <th style="padding:.6rem .8rem;color:var(--safe)">Positive</th>
+      <th style="padding:.6rem .8rem;color:var(--danger)">Negative</th>
+      <th style="padding:.6rem .8rem;color:var(--warn)">Toxic</th>
+    </tr></thead>
+    <tbody>${platforms.map(p => `<tr style="border-bottom:1px solid var(--border)22;">
+      <td style="padding:.6rem .8rem;font-weight:600">${p.platform}</td>
+      <td style="text-align:center;padding:.6rem .8rem;font-family:var(--mono)">${p.total}</td>
+      <td style="text-align:center;padding:.6rem .8rem;color:var(--safe)">${p.positive}</td>
+      <td style="text-align:center;padding:.6rem .8rem;color:var(--danger)">${p.negative}</td>
+      <td style="text-align:center;padding:.6rem .8rem;color:var(--warn)">${p.toxic}</td>
+    </tr>`).join('')}</tbody>
+  </table>`;
+
+  const toxicU = document.getElementById('toxicUsers');
+  const users = [
+    { social_user:'@troll_99', toxic_count:14 }, { social_user:'@hate_bot', toxic_count:11 },
+    { social_user:'@aadi_123', toxic_count:9 },  { social_user:'@spam_x',   toxic_count:7 },
+    { social_user:'@anon_99',  toxic_count:5 },
+  ];
+  toxicU.innerHTML = `<div style="display:flex;flex-direction:column;gap:.6rem">${users.map(u=>`
+    <div style="display:flex;align-items:center;gap:1rem;background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:.7rem 1rem;">
+      <div style="font-family:var(--mono);font-size:.8rem;font-weight:700;color:var(--danger);min-width:120px">${u.social_user}</div>
+      <div style="flex:1;background:var(--border);border-radius:99px;height:6px;overflow:hidden;">
+        <div style="height:100%;background:var(--danger);border-radius:99px;width:${Math.round((u.toxic_count/14)*100)}%;transition:width 1s"></div>
+      </div>
+      <div style="font-family:var(--mono);font-size:.78rem;color:var(--text2)">${u.toxic_count} toxic</div>
+    </div>`).join('')}</div>`;
+}
+loadAnalytics();
+</script>
+</body>
+</html>

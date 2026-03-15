@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Alerts — SentimentAI</title>
+<link rel="stylesheet" href="../css/style.css"/>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Sora:wght@300;400;600;700;800&display=swap" rel="stylesheet"/>
+</head>
+<body>
+<header>
+  <div class="logo"><div class="logo-icon">🔍</div><div class="logo-text">Sentiment<span>AI</span></div></div>
+  <nav>
+    <a href="../index.html">Dashboard</a>
+    <a href="analytics.html">Analytics</a>
+    <a href="alerts.html" class="active">Alerts</a>
+    <a href="blocked.html">Blocked Users</a>
+    <a href="messages.html">Messages</a>
+  </nav>
+</header>
+<div id="toast-container"></div>
+<main>
+  <div class="panel">
+    <div class="panel-title"><span class="dot dot-danger"></span> All Active Alerts</div>
+    <div id="allAlerts" class="loading">Loading alerts…</div>
+  </div>
+</main>
+<script src="../js/api.js"></script>
+<script src="../js/sentiment.js"></script>
+<script src="../js/ui.js"></script>
+<script>
+async function loadAlerts() {
+  const data = await Api.getAlerts();
+  const el = document.getElementById('allAlerts');
+  const alerts = data.success && data.data?.length ? data.data : [
+    { social_user:'@aadi_123', type:'blocked', message:"Posted: 'You're worthless, go die' — AUTO-BLOCKED", created_at: new Date().toISOString() },
+    { social_user:'@meena_s',  type:'danger',  message:"Detected suicide ideation: 'No reason to live'", created_at: new Date().toISOString() },
+    { social_user:'@ravi_m',   type:'warning', message:"Toxic comment: 'people like you are trash'", created_at: new Date().toISOString() },
+  ];
+  el.innerHTML = '';
+  const list = document.createElement('div');
+  list.className = 'alert-list';
+  list.style.maxHeight = 'none';
+  alerts.forEach(a => list.appendChild(UI.alertItem(a,
+    u => { UI.toast('success','📩','Message Sent',`Warning sent to ${u}`); },
+    u => { UI.toast('info','🔒','User Blocked',`${u} blocked`); }
+  )));
+  el.appendChild(list);
+}
+loadAlerts();
+</script>
+</body>
+</html>
